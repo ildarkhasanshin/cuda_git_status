@@ -1,3 +1,6 @@
+2026.11.21
+- fix: avoid deprecated API: get_filename
+
 2026.09.01
 - fix: very rare case - non-english git on Windows was not playing well with cuda_git_status (by @veksha)
 

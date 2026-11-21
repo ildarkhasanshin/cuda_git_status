@@ -144,7 +144,7 @@ class GitManager:
         return (0,0)
 
     def diff(self, filename_):
-        if filename_ != ed.get_filename():
+        if filename_ != ed.get_prop(PROP_FN, ''):
             return
         exit_code, output = self.run_git(["diff", "-U0", filename_])
         if exit_code != 0:
@@ -181,7 +181,7 @@ class GitManager:
             return ""
         if not os.path.isfile(filename):
             return ""
-        if filename != ed.get_filename():
+        if filename != ed.get_prop(PROP_FN, ''):
             return
             
         pass;       LOG and print("getting badge:", filename)

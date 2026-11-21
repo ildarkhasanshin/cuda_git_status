@@ -167,7 +167,7 @@ class Command:
             )
             self.t_gitman.start()
 
-        _filename = (ed_self or ed).get_filename()
+        _filename = (ed_self or ed).get_prop(PROP_FN, '')
 
         if (self._last_request
                 and  self._last_request[0] == _filename
@@ -225,7 +225,7 @@ class Command:
         #print('[Git Status] Statusbar ready, '+reason)
 
         # received answer for different filename?
-        if fn != ed.get_filename():
+        if fn != ed.get_prop(PROP_FN, ''):
             return
 
         statusbar_proc(BAR_H, STATUSBAR_SET_CELL_TEXT, tag=CELL_TAG, value=badge)
@@ -288,7 +288,7 @@ class Command:
             self.h_menu_checkout     = menu_proc(self.h_menu, MENU_ADD, caption=_('Checkout branch'))
 
 
-        fn = ed.get_filename()
+        fn = ed.get_prop(PROP_FN, '')
         fn_rel = git_relative_path(fn).replace(os.path.sep, '/') # convert Windows-style path separators to Unix-style (used in git)
         branch = gitmanager.branch()
         diffs = bool(gitmanager.diff(fn))
@@ -381,7 +381,7 @@ class Command:
         return ed.get_carets()[0][1] + 1
 
     def get_lines_start(self):
-        parts_ = gitmanager.diff(ed.get_filename())
+        parts_ = gitmanager.diff(ed.get_prop(PROP_FN, ''))
         lines_start_ = []
         for part_ in parts_:
             if len(part_) == 2 and isinstance(part_, list):
@@ -474,7 +474,7 @@ class Command:
         if not self.is_git():
             return msg_status(_('No Git repo'))
 
-        filename_ = ed.get_filename()
+        filename_ = ed.get_prop(PROP_FN, '')
         res = msg_box(_("Do you really want to add this file?"), MB_OKCANCEL+MB_ICONQUESTION)
         if res == ID_OK:
             self.run_git(["add", filename_])
@@ -484,7 +484,7 @@ class Command:
         if not self.is_git():
             return msg_status(_('No Git repo'))
 
-        filename_ = ed.get_filename()
+        filename_ = ed.get_prop(PROP_FN, '')
         res = msg_box(_("Do you REALLY want to restore this file?"), MB_OKCANCEL+MB_ICONWARNING)
         if res == ID_OK:
             text = self.run_git(["restore", filename_])
@@ -497,7 +497,7 @@ class Command:
         if not self.is_git():
             return msg_status(_('No Git repo'))
 
-        filename_ = ed.get_filename()
+        filename_ = ed.get_prop(PROP_FN, '')
         res = msg_box(_("Do you REALLY want to run 'git reset --soft HEAD~1'?"), MB_OKCANCEL+MB_ICONWARNING)
         if res == ID_OK:
             text = self.run_git(['reset', '--soft', 'HEAD~1'])
@@ -509,7 +509,7 @@ class Command:
         if not self.is_git():
             return msg_status(_('No Git repo'))
 
-        filename_ = ed.get_filename()
+        filename_ = ed.get_prop(PROP_FN, '')
         res = msg_box(_("Do you REALLY want to run 'git reset --mixed HEAD~1'?"), MB_OKCANCEL+MB_ICONWARNING)
         if res == ID_OK:
             text = self.run_git(['reset', '--mixed', 'HEAD~1'])
@@ -521,7 +521,7 @@ class Command:
         if not self.is_git():
             return msg_status(_('No Git repo'))
 
-        filename_ = ed.get_filename()
+        filename_ = ed.get_prop(PROP_FN, '')
         res = msg_box(_("Do you REALLY want to run 'git reset --hard HEAD~1'?"), MB_OKCANCEL+MB_ICONWARNING)
         if res == ID_OK:
             text = self.run_git(['reset', '--hard', 'HEAD~1'])
@@ -542,7 +542,7 @@ class Command:
 
     def get_log_file_(self):
         count = 100
-        filename_ = ed.get_filename()
+        filename_ = ed.get_prop(PROP_FN, '')
         text = self.run_git([
             '--no-pager', 'log', '--pretty=format:%h  %s%d', '--max-count=%d'%count,
             filename_])
@@ -701,7 +701,7 @@ class Command:
         self.request_update(ed, 'pulled')
 
     def diff_(self):
-        self.diff_ex(ed.get_filename())
+        self.diff_ex(ed.get_prop(PROP_FN, ''))
 
     def diff_all_(self):
         self.diff_ex('')
