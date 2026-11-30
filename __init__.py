@@ -287,6 +287,8 @@ class Command:
 
             self.h_menu_checkout     = menu_proc(self.h_menu, MENU_ADD, caption=_('Checkout branch'))
 
+            self.h_menu_checkout_commit = menu_proc(self.h_menu, MENU_ADD, caption=_('Checkout commit (last 10)'))
+
 
         fn = ed.get_prop(PROP_FN, '')
         fn_rel = git_relative_path(fn).replace(os.path.sep, '/') # convert Windows-style path separators to Unix-style (used in git)
@@ -347,6 +349,22 @@ class Command:
                 m = menu_proc(self.h_menu_checkout, MENU_ADD, caption=b, command=callback.format(b))
         menu_proc(self.h_menu_checkout, MENU_ADD, caption='-')
         menu_proc(self.h_menu_checkout, MENU_ADD, caption=_('<new branch>'), command='cuda_git_status.checkout_new_branch_')
+
+        # 'checkout commit'
+        count = 10
+        list_commit = self.run_git([
+            '--no-pager', 'log', '--pretty=format:%h  %s%d', '--max-count=%d'%count,
+        ])
+        list_hash = self.run_git([
+            '--no-pager', 'log', '--pretty=format:%H', '--max-count=%d'%count,
+        ]).splitlines()
+        menu_proc(self.h_menu_checkout_commit, MENU_CLEAR)
+        i = 0
+        for commit in list_commit.splitlines():
+            c = commit.strip()
+            callback = 'module=cuda_git_status;cmd=checkout_;info={};'
+            m = menu_proc(self.h_menu_checkout_commit, MENU_ADD, caption=c, command=callback.format(list_hash[i]))
+            i += 1
 
         menu_proc(self.h_menu, MENU_SHOW)
 
@@ -766,6 +784,29 @@ class Command:
 
         self.run_git(["checkout",branch_to])
         self.request_update(ed, 'checked_out')
+
+    def checkout_commit_dlg_menu_(self):
+        if not self.is_git():
+            return msg_status(_('No Git repo'))
+
+        count = 1000
+        commits = self.run_git([
+            '--no-pager', 'log', '--pretty=format:%h  %s%d', '--max-count=%d'%count,
+        ]).splitlines()
+        index = dlg_menu(DMENU_LIST, commits, caption=_('Select a commit'))
+        if index is None:
+            return
+
+        hashes = self.run_git([
+            '--no-pager', 'log', '--pretty=format:%H', '--max-count=%d'%count,
+        ]).splitlines()
+
+        commit_to = hashes[index].strip()
+        if commit_to.startswith('*'):
+            return
+
+        self.run_git(["checkout", commit_to])
+        self.request_update(ed, 'checked_out_commit')
 
     def rebase_(self):
         if not self.is_git():

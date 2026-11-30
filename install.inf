@@ -143,6 +143,10 @@ method=checkout_new_branch_
 
 [item62]
 section=commands
+caption=Git Status\Checkout commit...
+method=checkout_commit_dlg_menu_
+
+[item70]
+section=commands
 caption=Git Status\Rebase (interactive)
 method=rebase_
-

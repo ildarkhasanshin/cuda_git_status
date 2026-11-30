@@ -1,3 +1,6 @@
+2026.11.30
++ add: menu-item/cmd "Checkout commit" (by @ildarkhasanshin)
+
 2026.11.21
 - fix: avoid deprecated API: get_filename
 

@@ -42,12 +42,12 @@ class GitManager:
                                      stderr=subprocess.PIPE,
                                      cwd=cwd,
                                      env=my_env)
-    
+
             #p.wait() # makes deadlock if process gives lot of data
             stdoutdata, stderrdata = p.communicate()
             out_text = stdoutdata.decode('utf-8', errors='replace')
             error_text = stderrdata.decode('utf-8', errors='replace') if not silence_errors else ''
-    
+
             # don't always show error_text, it may be normal message for 'push' action
             if (
                 'fatal: ' in error_text or
@@ -55,7 +55,7 @@ class GitManager:
             ):
                 print("NOTE: Git Status: ", error_text)
                 self.last_error = error_text
-    
+
             ''' #debug
             if stdoutdata:
                 print('Git for:', repr(args), ', gets:', stdoutdata)
@@ -78,7 +78,7 @@ class GitManager:
         """
         Returns tuple:
         - str: branch name
-        - boolean: detached or not. 
+        - boolean: detached or not.
         """
         (exit_code, output) = self.run_git(["status", "-u", "no"], silence_errors=True)
         if exit_code != 0:
@@ -98,7 +98,7 @@ class GitManager:
                 s = output.strip()
             return (s, True)
         return (None, None)
-    
+
     def branch(self):
         return self.branch_ex()[0]
 
@@ -183,7 +183,7 @@ class GitManager:
             return ""
         if filename != ed.get_prop(PROP_FN, ''):
             return
-            
+
         pass;       LOG and print("getting badge:", filename)
 
         self.filename = filename
